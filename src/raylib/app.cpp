@@ -5,7 +5,8 @@
 #include "config.h"
 #include "paths.h"
 #include "haiku_drop.h"
-#include "raylib_mouse.cpp"
+#include "mouse_capture.h"
+#include "status.h"
 #include <iostream>
 #include <vector>
 #include <string>
@@ -208,6 +209,8 @@ static void TrySetUnixWindowIcon() {
 }
 #endif
 
+static const char* const kBaseWindowTitle = "M88M - PC-8801 Emulator";
+
 int main() {
 #ifdef _WIN32
     // If not running from a console, redirect output to a log file.
@@ -226,7 +229,7 @@ int main() {
     const int screenWidth = 640;
     const int screenHeight = 424; // 400 (emulation) + 24 (status bar)
 
-    InitWindow(screenWidth, screenHeight, "M88M - PC-8801 Emulator");
+    InitWindow(screenWidth, screenHeight, kBaseWindowTitle);
     if (!IsWindowReady()) {
         // OpenGL/window creation failed (e.g. no desktop GL driver on Windows
         // on ARM, or a Raspberry Pi GPU that only provides OpenGL ES). Don't
@@ -316,7 +319,30 @@ int main() {
                 shouldExit = true;
             }
         }
-        core.UpdateUI(shouldExit);
+        {
+            // UpdateUI でメニューが開いた/閉じたフレームも「メニュー中」とみなす
+            // (開いた直後は即解除、閉じるクリックではキャプチャしない)
+            const bool menuWasOpen = core.GetUIManager()->IsMenuOpen();
+            core.UpdateUI(shouldExit);
+            const bool menuOpen = menuWasOpen || core.GetUIManager()->IsMenuOpen();
+            const bool wasCaptured = MouseCapture::IsCaptured();
+            MouseCapture::Update(menuOpen,
+                                 (Config::Get().flags & PC8801::Config::enablemouse) != 0);
+            const bool nowCaptured = MouseCapture::IsCaptured();
+            if (nowCaptured != wasCaptured) {
+#ifdef __APPLE__
+                const char* hint = "Ctrl+Esc or tap Cmd to release";
+#else
+                const char* hint = "Ctrl+Esc to release";
+#endif
+                if (nowCaptured) {
+                    SetWindowTitle(TextFormat("%s  [Mouse captured: %s]", kBaseWindowTitle, hint));
+                    statusdisplay.Show(60, 4000, "Mouse captured: %s", hint);
+                } else {
+                    SetWindowTitle(kBaseWindowTitle);
+                }
+            }
+        }
         core.UpdateInput();
 
 #ifdef __HAIKU__

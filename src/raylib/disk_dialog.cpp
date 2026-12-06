@@ -1,3 +1,4 @@
+#include "mouse_capture.h"
 #include "disk_dialog.h"
 #include "raylib.h"
 #define RAYGUI_MALLOC(sz) malloc(sz)
@@ -436,7 +437,7 @@ void UIManager::DrawKeyIcon(float x, float y, float size, Color color) const {
 
 void UIManager::Update(bool& shouldExit, PC88* pc88, CoreRunner* coreRunner) {
     if (IsKeyPressed(KEY_F11)) ToggleMenu(coreRunner);
-    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && !showMenu) {
+    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && !showMenu && !MouseCapture::IsCaptured()) {
         if (GetMouseY() < GetScreenHeight() - 24) ToggleMenu(coreRunner);
     }
     if (showMenu && IsKeyPressed(KEY_ESCAPE)) {
@@ -1568,7 +1569,14 @@ void UIManager::DrawStatusBar(DiskManager* diskmgr) {
 
     DrawEnText("FDD1:", 225, (int)textY, statusText);
     // 右隣は BASIC モード表示 (sW - 200) なのでその手前まで
-    drawTitle(t0, 275, sW - 200 - 4, IsCurrentDiskWriteProtected(diskmgr, 0));
+    // キャプチャ中だけタイトル枠を詰めて ICON_CURSOR_CLASSIC を出す
+    const bool mouseCaptured = MouseCapture::IsCaptured();
+    const float mouseSlotW = 24.0f;
+    drawTitle(t0, 275, std::max(275.0f, sW - 200 - 4 - (mouseCaptured ? mouseSlotW : 0.0f)),
+              IsCurrentDiskWriteProtected(diskmgr, 0));
+    if (mouseCaptured && sW - 200 - mouseSlotW >= 275.0f) {
+        GuiDrawIcon(ICON_CURSOR_CLASSIC, (int)(sW - 200 - mouseSlotW + 4), (int)(sH - 24.0f + 4), 1, ledOn);
+    }
 
     const auto& cfg = Config::Get();
     std::string modeStr = "Unknown";
