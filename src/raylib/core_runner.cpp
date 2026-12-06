@@ -1,3 +1,4 @@
+#include "mouse_capture.h"
 #include "core_runner.h"
 #include "paths.h"
 #include "config.h"
@@ -5,7 +6,7 @@
 #include "beep.h"
 #include "pc88/mouse.h"
 #include "pc88/joypad.h"
-#include "raylib_mouse.cpp"
+#include "raylib_mouse.h"
 #include "raylib_pad.cpp"
 #include "devices/Z80.h"
 #include "screen_view.h"
@@ -310,6 +311,7 @@ bool CoreRunner::LoadState(const std::string& path, std::string* message) {
 
 void CoreRunner::UpdateInput() {
     if (!IsKeyDown(KEY_ESCAPE)) escOwnedByMenu = false;
+    if (MouseCapture::SuppressEscape()) escOwnedByMenu = true;
     if (!uiManager.IsMenuOpen()) {
         if (running) keyInput.Update(escOwnedByMenu);
     }
