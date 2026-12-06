@@ -121,17 +121,17 @@ include(FetchContent)
 if(TARGET raylib)
     message(STATUS "Using system raylib")
 elseif(APPLE)
-    # raylib 6.0 release uses a universal binary for macOS
-    set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_macos.tar.gz")
+    # raylib 6.2 release uses a universal binary for macOS
+    set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_macos.tar.gz")
 elseif(WIN32)
     if(CMAKE_GENERATOR_PLATFORM MATCHES "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64")
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_winarm64_msvc16.zip")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_winarm64_msvc16.zip")
     elseif(CMAKE_GENERATOR_PLATFORM MATCHES "Win32" OR CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_win32_msvc16.zip")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_win32_msvc16.zip")
     elseif(MSVC)
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_win64_msvc16.zip")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_win64_msvc16.zip")
     else()
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_win64_mingw-w64.zip")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_win64_mingw-w64.zip")
     endif()
 elseif(M88M_IS_LINUX AND NOT M88M_RASPIOS)
     # The Raspberry Pi builds (M88M_RASPIOS) must not use these prebuilt
@@ -140,9 +140,9 @@ elseif(M88M_IS_LINUX AND NOT M88M_RASPIOS)
     # RAYLIB_BINARY_URL unset makes the block below build raylib from source
     # with GLES 2.0 instead.
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64")
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_linux_amd64.tar.gz")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_linux_amd64.tar.gz")
     elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
-        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.0/raylib-6.0_linux_arm64.tar.gz")
+        set(RAYLIB_BINARY_URL "https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_linux_arm64.tar.gz")
     endif()
 endif()
 
@@ -197,7 +197,7 @@ else()
     FetchContent_Declare(
         raylib
         GIT_REPOSITORY https://github.com/raysan5/raylib.git
-        GIT_TAG        6.0
+        GIT_TAG        6.2
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(raylib)
@@ -335,6 +335,7 @@ if(RAYLIB_FRONT_SRC)
             "-framework CoreAudio"
             "-framework AudioToolbox"
             "-framework CoreFoundation"
+            "-framework QuartzCore"
         )
 
         # macOS App Icon compilation (actool)
