@@ -35,6 +35,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # 通常は 5 分弱。Haiku VM が Build 中に固まり既定の 6 時間待たされたことがある
+    timeout-minutes: 20
     defaults:
       run:
         shell: cpa.sh {0}
