@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(M88M
-    VERSION 1.2.4
+    VERSION 1.2.5
     LANGUAGES CXX C
     DESCRIPTION "PC-8801 emulator (M88 改) — raylib frontend"
 )
@@ -302,6 +302,11 @@ if(RAYLIB_FRONT_SRC)
     endif()
 
     target_link_libraries(m88_raylib PRIVATE m88core raylib raygui)
+
+    # About 画面のバージョン表示を project(VERSION) から取る。
+    # 対象を disk_dialog.cpp に限定し、バージョン更新時の再コンパイルを最小にする。
+    set_property(SOURCE src/raylib/disk_dialog.cpp APPEND PROPERTY
+        COMPILE_DEFINITIONS M88M_VERSION_STR="${M88M_VERSION}")
     if(NOT M88M_IS_HAIKU)
         target_link_libraries(m88_raylib PRIVATE nfd)
     endif()
