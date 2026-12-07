@@ -290,6 +290,17 @@ if(RAYLIB_FRONT_SRC)
         endif()
     endif()
 
+    # Standalone regression test for Config::Load; not part of the normal build.
+    add_executable(config_load_test EXCLUDE_FROM_ALL
+        tests/config_load_test.cpp src/raylib/config.cpp src/raylib/paths.cpp)
+    target_include_directories(config_load_test PRIVATE src)
+    target_link_libraries(config_load_test PRIVATE m88core)
+    if(APPLE)
+        target_link_libraries(config_load_test PRIVATE Iconv::Iconv "-framework CoreFoundation")
+    elseif(UNIX OR M88M_IS_HAIKU)
+        target_link_libraries(config_load_test PRIVATE Iconv::Iconv)
+    endif()
+
     target_link_libraries(m88_raylib PRIVATE m88core raylib raygui)
     if(NOT M88M_IS_HAIKU)
         target_link_libraries(m88_raylib PRIVATE nfd)

@@ -14,6 +14,14 @@ static std::string GetConfigFilePath() {
     return dir + "/config.bin";
 }
 
+// 設定画面で選べる範囲から明らかに外れた値が無いか
+static bool IsValid(const PC8801::Config& cfg) {
+    return cfg.clock >= 1 && cfg.clock <= 1000 &&
+           cfg.speed >= 1 && cfg.speed <= 1000 &&
+           cfg.sound >= 8000 && cfg.sound <= 192000 &&
+           cfg.soundbuffer >= 1 && cfg.soundbuffer <= 1000;
+}
+
 void Load(PC8801::Config& cfg) {
     memset(&cfg, 0, sizeof(cfg));
 
@@ -43,8 +51,18 @@ void Load(PC8801::Config& cfg) {
     std::string path = GetConfigFilePath();
     FileIO file;
     if (file.Open(path.c_str(), FileIO::open | FileIO::readonly)) {
-        file.Read(&cfg, sizeof(cfg));
+        const PC8801::Config defaults = cfg;
+        const int32 readBytes = file.Read(&cfg, sizeof(cfg));
         file.Close();
+        // 全体が 0 で保存された config.bin が実在した（サンプルレート 0 で無音、
+        // CPU クロック 0 など）。部分的に壊れた値を直しても他の項目も壊れているので、
+        // 不正なら丸ごと既定値に戻して保存し直す
+        if (readBytes != (int32)sizeof(cfg) || !IsValid(cfg)) {
+            fprintf(stderr, "[Config] %s is invalid; resetting to defaults\n", path.c_str());
+            cfg = defaults;
+            Save(cfg);
+            return;
+        }
         // Recalculate mainsubratio in case it was saved inconsistently
         cfg.mainsubratio = (cfg.clock >= 60) ? 2 : 1;
         // 以前の設定画面はドロップダウンの番号 (US=1) をそのまま保存しており、
