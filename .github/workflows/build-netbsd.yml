@@ -28,7 +28,17 @@ jobs:
         usesh: true
         sync: rsync
         prepare: |
-          /usr/sbin/pkg_add cmake git pkgconf
+          # The VM image has no X11; unpack the native X libraries (xbase)
+          # and headers (xcomp) that GLFW and GTK need under /usr/X11R7.
+          # Older releases move from the CDN to archive.netbsd.org.
+          REL="NetBSD-$(uname -r)/$(uname -m)/binary/sets"
+          for set in xbase xcomp; do
+            ftp -o /tmp/$set.tar.xz "https://cdn.netbsd.org/pub/NetBSD/$REL/$set.tar.xz" ||
+              ftp -o /tmp/$set.tar.xz "https://archive.netbsd.org/pub/NetBSD-archive/$REL/$set.tar.xz"
+            tar -xpf /tmp/$set.tar.xz -C /
+          done
+          # gtk3+ is for the file dialogs (nativefiledialog).
+          /usr/sbin/pkg_add cmake git pkgconf gtk3+
         run: |
           set -e
           cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
