@@ -400,7 +400,8 @@ if(RAYLIB_FRONT_SRC)
         target_link_libraries(m88_raylib PRIVATE Iconv::Iconv pthread m be media tracker)
     elseif(UNIX)
         target_link_libraries(m88_raylib PRIVATE Iconv::Iconv pthread m)
-        if(NOT M88M_IS_FREEBSD)
+        # The BSDs keep dlopen in libc and have no libdl.
+        if(M88M_IS_LINUX)
             target_link_libraries(m88_raylib PRIVATE dl rt)
         endif()
 
