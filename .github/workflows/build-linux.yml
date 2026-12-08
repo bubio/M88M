@@ -138,6 +138,8 @@ jobs:
     name: Linux (riscv64)
     # No riscv64 GitHub-hosted runner exists yet, so build and package inside
     # a QEMU-emulated Ubuntu riscv64 VM on a regular x86_64 runner.
+    # Emulation takes ~40 minutes, so run it only for releases or on demand.
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7

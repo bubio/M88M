@@ -1,0 +1,36 @@
+name: Build NetBSD (x86_64 build check)
+
+# NetBSD is not shipped as a release asset; this only checks that the build
+# still passes. The VM build is slow, so run it for releases or on demand.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Build in NetBSD VM
+      uses: vmactions/netbsd-vm@v1
+      with:
+        release: "10.1"
+        usesh: true
+        sync: rsync
+        prepare: |
+          /usr/sbin/pkg_add cmake git pkgconf
+        run: |
+          set -e
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_PREFIX_PATH="/usr/pkg;/usr/X11R7"
+          cmake --build build -j"$(sysctl -n hw.ncpu)"
