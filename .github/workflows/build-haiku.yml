@@ -50,7 +50,7 @@ jobs:
       # cross-platform-actions/action#165, which is merged but not yet tagged --
       # v1.4.0 still pins the image release without it -- so pin the commit
       # until it ships in a release, then switch back to a tag.
-      uses: cross-platform-actions/action@7037457d8fb8a439e85b4a6da7b4b44566523be0
+      uses: cross-platform-actions/action@502e7d8e2ea7c88d5d2d56f526afecdf38265d4e
       with:
         operating_system: haiku
         architecture: x86-64
