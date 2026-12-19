@@ -46,11 +46,9 @@ jobs:
 
     - name: Start Haiku VM
       # HaikuPorts retired the r1beta5 branch, so pkgman can no longer install
-      # anything on that image. Upstream added the R1/beta6 image in
-      # cross-platform-actions/action#165, which is merged but not yet tagged --
-      # v1.4.0 still pins the image release without it -- so pin the commit
-      # until it ships in a release, then switch back to a tag.
-      uses: cross-platform-actions/action@7037457d8fb8a439e85b4a6da7b4b44566523be0
+      # anything on that image. The R1/beta6 image
+      # (cross-platform-actions/action#165) ships in v1.8.0.
+      uses: cross-platform-actions/action@v1.8.0
       with:
         operating_system: haiku
         architecture: x86-64
