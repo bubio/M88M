@@ -6,6 +6,8 @@
 
 M88M is a modern, cross-platform port of the classic PC-8801 emulator **M88**, originally developed by **cisc**.
 
+![Maintenance Mode](https://img.shields.io/badge/status-maintenance%20mode-yellow)
+
 > **Maintenance mode:** This project is no longer under active development. Bug fixes and compatibility updates may still be made, but new features are not planned. Issues and pull requests may be reviewed slowly.
 
 <p align="center">
