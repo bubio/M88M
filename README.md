@@ -6,6 +6,8 @@
 
 M88M is a modern, cross-platform port of the classic PC-8801 emulator **M88**, originally developed by **cisc**.
 
+> **Maintenance mode:** This project is no longer under active development. Bug fixes and compatibility updates may still be made, but new features are not planned. Issues and pull requests may be reviewed slowly.
+
 <p align="center">
   <a href="https://github.com/bubio/M88M/releases/latest">
     <img src="https://img.shields.io/github/v/release/bubio/M88M" alt="Latest Release">
@@ -132,3 +134,4 @@ See [docs/BUILDING.md](docs/BUILDING.md) for build instructions for macOS, Linux
 ---
 
 *This project is a fan-made port and is not affiliated with the original author cisc.*
+
