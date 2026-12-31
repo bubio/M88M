@@ -48,7 +48,7 @@ jobs:
       # HaikuPorts retired the r1beta5 branch, so pkgman can no longer install
       # anything on that image. The R1/beta6 image
       # (cross-platform-actions/action#165) ships in v1.8.0.
-      uses: cross-platform-actions/action@v1.8.0
+      uses: cross-platform-actions/action@v1.9.0
       with:
         operating_system: haiku
         architecture: x86-64
